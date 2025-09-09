@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>কম্পিউটার</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e0f7fa, #f1f8e9);
+      margin: 0;
+      padding: 20px;
+      font-size: 20px;
+    }
+
+    .quiz-box {
+      max-width: 800px;
+      background: #fff;
+      margin: auto;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    h2 {
+      color: #00796b;
+      text-align: center;
+      font-size: 32px;
+    }
+
+    .question {
+      font-size: 26px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .options button {
+      display: block;
+      margin: 6px 0;
+      padding: 18px;
+      background-color: #4caf50;
+      color: black;
+      border: none;
+      border-radius: 10px;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 22px;
+    }
+
+    .options button:hover {
+      background-color: #388e3c;
+    }
+
+    #nextBtn, #submitBtn {
+      margin-top: 15px;
+      padding: 12px 24px;
+      background-color: #00796b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+      font-size: 20px;
+    }
+
+    #timer {
+      font-weight: bold;
+      color: #d32f2f;
+      text-align: right;
+      font-size: 22px;
+    }
+
+    #result {
+      font-size: 22px;
+      margin-top: 30px;
+    }
+
+    .single-question {
+      margin-bottom: 30px;
+      padding-bottom: 40px;
+    }
+
+    .correct {
+      background-color: #4caf50 !important;
+    }
+
+    .wrong {
+      background-color: #f44336 !important;
+    }
+
+    .answered-mark {
+      color: #00796b;
+      font-size: 18px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-box">
+    <h2>কম্পিউটার</h2>
+    <div id="timer">সময়: ৩০:০০</div>
+    <div id="questionText"></div>
+    <div id="optionsBox"></div>
+    <button id="nextBtn">পরবর্তী পেইজ</button>
+    <button id="submitBtn">Submit</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const quiz =[
+{"q": "সিরিয়ায় আরব বসন্তের সূচনা সমর্থন দেয় কোন দেশ?", "o": ["ইরান", "সৌদি আরব", "তুরস্ক", "কাতার"], "a": "তুরস্ক"},
+  {"q": "ইরানের গোয়েন্দা সংস্থার নাম কী?", "o": ["মোসাদ", "ভিভাক", "সিআইএ", "এমআই৬"], "a": "ভিভাক"},
+  {"q": "সিরিয়ার বৃহত্তম শহর কোনটি?", "o": ["আলেপ্পো", "দামেস্ক", "হোমস", "লাতাকিয়া"], "a": "দামেস্ক"},
+  {"q": "স্যাটেলাইটভিত্তিক ইন্টারনেট সেবার নাম কী?", "o": ["ব্লু স্কাই", "ওয়ানওয়েব", "স্টারলিংক", "গ্যালাক্সি"], "a": "স্টারলিংক"},
+  {"q": "সেদনায়া কারাগার কোথায় অবস্থিত?", "o": ["ইরান", "ইরাক", "সিরিয়া", "তুরস্ক"], "a": "সিরিয়া"},
+  {"q": "স্টারলিংক পরীক্ষামূলভাবে ঢাকার হোটেল ইন্টারকন্টিনেন্টালে চালু হয় কবে?", "o": ["৭ এপ্রিল, ২০২৫", "৯ এপ্রিল, ২০২৫", "১২ এপ্রিল, ২০২৫", "২০ মে, ২০২৫"], "a": "৯ এপ্রিল, ২০২৫"},
+  {"q": "বাংলাদেশে স্টারলিংকের কার্যক্রম আনুষ্ঠানিকভাবে শুরু হয় কবে?", "o": ["১ মে, ২০২৫", "১৫ মে, ২০২৫", "২০ মে, ২০২৫", "৩০ মে, ২০২৫"], "a": "২০ মে, ২০২৫"},
+  {"q": "স্টারলিংকের ডাউনলোড গতি কত?", "o": ["৫-২০ এমবিপিএস", "১০-৫০ এমবিপিএস", "২৫-২২০ এমবিপিএস", "৩০০-৫০০ এমবিপিএস"], "a": "২৫-২২০ এমবিপিএস"},
+  {"q": "সিরিয়া-ইসরায়েল সীমান্ত রেখার নাম কী?", "o": ["গ্রিন লাইন", "ব্লু লাইন", "পার্পল লাইন", "সবগুলো"], "a": "সবগুলো"},
+  {"q": "স্টারলিংকের আপলোড গতি সাধারণত কত?", "o": ["১-৫ এমবিপিএস", "৫-২০ এমবিপিএস", "৫০-১০০ এমবিপিএস", "২০০ এমবিপিএস"], "a": "৫-২০ এমবিপিএস"},
+  {"q": "স্পেসএক্সের স্টারলিংক প্রকল্পের কাজ শুরু হয় কবে?", "o": ["২০১০", "২০১২", "২০১৫", "২০১৮"], "a": "২০১৫"},
+  {"q": "স্টারলিংকের আনুষ্ঠানিক যাত্রা শুরু হয় কবে?", "o": ["২০১৭", "২০১৮", "২০১৯", "২০২০"], "a": "২০১৯"},
+  {"q": "সাদাল্লাহ আল জাবিরি স্কয়ার কোথায় অবস্থিত?", "o": ["দামেস্ক", "হোমস", "আলেপ্পো", "লাতাকিয়া"], "a": "আলেপ্পো"},
+  {"q": "স্পেসএক্স প্রথম ৬০টি স্টারলিংক স্যাটেলাইট উৎক্ষেপণ করে কবে?", "o": ["২০১৭", "২০১৮", "২৩ মে, ২০১৯", "২০২০"], "a": "২৩ মে, ২০১৯"},
+  {"q": "ফেব্রুয়ারি ২০২৫ পর্যন্ত স্টারলিংকের কত স্যাটেলাইট নিম্ন কক্ষে স্থাপন করা হয়েছে?", "o": ["৪০০০", "৫০০০", "৬০০০", "৭০০০"], "a": "৭০০০"},
+  {"q": "বর্তমানে স্টারলিংক কতটি দেশে সেবা দিচ্ছে?", "o": ["৫০টি", "৭০টি", "১০০টি", "১৫০টি"], "a": "১০০টি"},
+  {"q": "বিশ্বে প্রথম স্টারলিংক সেবা কবে চালু হয়?", "o": ["২০১৮", "২০১৯", "২০২০", "২০২১"], "a": "২০২০"},
+  {"q": "দক্ষিণ এশিয়ায় প্রথম স্টারলিংক কোথায় চালু হয়?", "o": ["বাংলাদেশ", "ভারত", "শ্রীলঙ্কা", "মালদ্বীপ"], "a": "মালদ্বীপ"},
+  {"q": "তালগাছের শহর বলা হয় কোন দেশকে?", "o": ["লেবানন", "তুরস্ক", "সিরিয়া", "ইরাক"], "a": "সিরিয়া"},
+  {"q": "ইলন মাস্কের জন্ম কোথায়?", "o": ["যুক্তরাষ্ট্র", "কানাডা", "দক্ষিণ আফ্রিকা", "অস্ট্রেলিয়া"], "a": "দক্ষিণ আফ্রিকা"},
+  {"q": "ইলন মাস্কের নাগরিকত্ব কোন দুই দেশে?", "o": ["যুক্তরাষ্ট্র ও যুক্তরাজ্য", "কানাডা ও যুক্তরাষ্ট্র", "দক্ষিণ আফ্রিকা ও কানাডা", "অস্ট্রেলিয়া ও যুক্তরাষ্ট্র"], "a": "কানাডা ও যুক্তরাষ্ট্র"},
+  {"q": "স্পেসএক্স কীসের জন্য পরিচিত?", "o": ["ইন্টারনেট", "মহাকাশযান নির্মাণ ও উৎক্ষেপণ", "ই-কমার্স", "AI চ্যাটবট"], "a": "মহাকাশযান নির্মাণ ও উৎক্ষেপণ"},
+  {"q": "ই-কমার্স প্রতিষ্ঠান কোনটি?", "o": ["পেপ্যাল", "টুইটার", "টেসলা", "স্টারলিংক"], "a": "পেপ্যাল"},
+  {"q": "কৃত্রিম বুদ্ধিমত্তাভিত্তিক চ্যাটবট কোনটি?", "o": ["ChatGPT", "Gemini", "Grok", "Bard"], "a": "Grok"},
+  {"q": "ইলন মাস্কের নতুন রাজনৈতিক দলের নাম কী?", "o": ["লিবারেল পার্টি", "আমেরিকা পার্টি", "ফ্রিডম পার্টি", "ডেমোক্র্যাট"], "a": "আমেরিকা পার্টি"},
+  {"q": "ডিপসিক (Deepseek) সদর দপ্তর কোথায়?", "o": ["বেইজিং", "সাংহাই", "হাংচৌ", "শেনজেন"], "a": "হাংচৌ"},
+  {"q": "ডিপসিক প্রতিষ্ঠিত হয় কবে?", "o": ["এপ্রিল ২০২২", "মে ২০২৩", "জুন ২০২৪", "জুলাই ২০২৫"], "a": "মে ২০২৩"},
+  {"q": "ডিপসিক প্রতিষ্ঠাতা কে?", "o": ["জ্যাক মা", "ইলন মাস্ক", "লি কিয়াং", "Liang Wenfeng"], "a": "Liang Wenfeng"},
+  {"q": "ড. মুহাম্মদ ইউনূস পিকিং বিশ্ববিদ্যালয়ে ভাষণ দেন কবে?", "o": ["২৫ মার্চ, ২০২৫", "২৭ মার্চ, ২০২৫", "২৯ মার্চ, ২০২৫", "৩০ মার্চ, ২০২৫"], "a": "২৯ মার্চ, ২০২৫"},
+  {"q": "বাংলাদেশ ইনভেস্টমেন্ট সামিট অনুষ্ঠিত হয় কবে?", "o": ["৫-৭ এপ্রিল, ২০২৫", "৭-১০ এপ্রিল, ২০২৫", "৯-১২ এপ্রিল, ২০২৫", "১৫-১৮ এপ্রিল, ২০২৫"], "a": "৭-১০ এপ্রিল, ২০২৫"},
+  {"q": "বাংলাদেশ ইনভেস্টমেন্ট সামিট উদ্বোধন করেন কে?", "o": ["শেখ হাসিনা", "ড. মুহাম্মদ ইউনূস", "অর্থমন্ত্রী", "বিডা চেয়ারম্যান"], "a": "ড. মুহাম্মদ ইউনূস"},
+  {"q": "বাংলাদেশ ইনভেস্টমেন্ট সামিটে কত দেশের বিনিয়োগকারী অংশ নেন?", "o": ["২০টি দেশ", "৩০টি দেশ", "৪০টি দেশ", "৫০টি দেশ"], "a": "৪০টি দেশ"},
+  {"q": "বাংলাদেশ ইনভেস্টমেন্ট সম্মেলনের আয়োজন করে কে?", "o": ["বেক্সিমকো", "বিডা", "ওয়ালটন", "বাংলাদেশ ব্যাংক"], "a": "বিডা"},
+  {"q": "বাংলাদেশ ইনভেস্টমেন্ট অনুষ্ঠানে কোন প্রতিষ্ঠানগুলো অ্যাওয়ার্ড পায়?", "o": ["বেক্সিমকো, টেসলা", "ওয়ালটন, বিকাশ, স্কয়ার, ফেব্রিকস", "প্রাণ, টেসলা, ফেসবুক", "বিকাশ, টুইটার, গুগল"], "a": "ওয়ালটন, বিকাশ, স্কয়ার, ফেব্রিকস"},
+  {"q": "বাংলাদেশ ইনভেস্টমেন্ট সম্মেলনে সম্মানসূচক নাগরিকত্ব পান কে?", "o": ["ইলন মাস্ক", "কিহাক সাং", "জ্যাক মা", "লি কিয়াং"], "a": "কিহাক সাং"},
+  {"q": "চীন-বাংলাদেশ কূটনৈতিক সম্পর্কের কত বছর পূর্তি উদযাপিত হয়?", "o": ["২৫", "৩০", "৪০", "৫০"], "a": "৫০"},
+  {"q": "ড. ইউনূস Boao Conference 2025-এ যোগ দেন কবে?", "o": ["২৫ মার্চ, ২০২৫", "২৬ মার্চ, ২০২৫", "২৭ মার্চ, ২০২৫", "২৮ মার্চ, ২০২৫"], "a": "২৭ মার্চ, ২০২৫"},
+  {"q": "Boao Conference 2025 প্রতিপাদ্য কী ছিল?", "o": ["Future of Asia", "Asia in the Changing World: Towards A Shared Future", "One Asia One Future", "Shared Growth of Asia"], "a": "Asia in the Changing World: Towards A Shared Future"},
+  {"q": "ড. ইউনূসকে সম্মানসূচক ডক্টরেট ডিগ্রি প্রদান করে কোন বিশ্ববিদ্যালয়?", "o": ["শেনজেন বিশ্ববিদ্যালয়", "বেইজিং বিশ্ববিদ্যালয়", "পিকিং বিশ্ববিদ্যালয়", "হাইনান বিশ্ববিদ্যালয়"], "a": "পিকিং বিশ্ববিদ্যালয়"},
+  {"q": "ড. ইউনূস কোন প্রদেশের সরকারের উপদেষ্টা ছিলেন?", "o": ["বেইজিং", "সাংহাই", "হাইনান", "শেনজেন"], "a": "হাইনান"}
+];
+
+    let page = 0;
+    const questionsPerPage = 50;
+    const userAnswers = [];
+    const correctAnswers = [];
+
+    const qText = document.getElementById('questionText');
+    const oBox = document.getElementById('optionsBox');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const timerDiv = document.getElementById('timer');
+
+    let totalTime = 1800;
+    const totalTimer = setInterval(() => {
+      totalTime--;
+      const minutes = Math.floor(totalTime / 60);
+      const seconds = totalTime % 60;
+      timerDiv.innerText = `সময়: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+      if (totalTime <= 0) {
+        clearInterval(totalTimer);
+        showFinalResult();
+      }
+    }, 1000);
+
+    let currentSelections = [];
+
+    function showPage() {
+      qText.innerHTML = "";
+      oBox.innerHTML = "";
+      currentSelections = [];
+
+      const start = page * questionsPerPage;
+      const end = Math.min(start + questionsPerPage, quiz.length);
+
+      for (let i = start; i < end; i++) {
+        const q = quiz[i];
+        const shuffled = [...q.o].sort(() => Math.random() - 0.5);
+
+        const qDiv = document.createElement('div');
+        qDiv.classList.add('single-question');
+        qDiv.innerHTML = `<div class="question">${i + 1}. ${q.q}</div>`;
+
+        const optDiv = document.createElement('div');
+        optDiv.classList.add('options');
+
+        shuffled.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.innerText = opt;
+          btn.onclick = () => {
+            currentSelections[i - start] = opt;
+            Array.from(optDiv.children).forEach(b => {
+              b.disabled = true;
+              if (b.innerText === q.a) b.classList.add("correct");
+              else if (b.innerText === opt) b.classList.add("wrong");
+            });
+
+            const answered = document.createElement("div");
+            answered.className = "answered-mark";
+            answered.innerText = "✔ উত্তর দেওয়া হয়েছে";
+            qDiv.appendChild(answered);
+          };
+          optDiv.appendChild(btn);
+        });
+
+        qDiv.appendChild(optDiv);
+        qText.appendChild(qDiv);
+      }
+
+      if ((page + 1) * questionsPerPage >= quiz.length) {
+        nextBtn.style.display = "none";
+        submitBtn.style.display = "inline";
+      } else {
+        nextBtn.style.display = "inline";
+        submitBtn.style.display = "none";
+      }
+    }
+
+    function handleNext() {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+        correctAnswers[start + i] = quiz[start + i].a;
+      }
+      page++;
+      showPage();
+    }
+
+    function showFinalResult() {
+      qText.innerHTML = '';
+      oBox.innerHTML = '';
+      nextBtn.style.display = "none";
+      submitBtn.style.display = "none";
+      timerDiv.style.display = "none";
+
+      let score = 0;
+      let summary = "<h3>ফলাফল</h3><ul>";
+      quiz.forEach((q, i) => {
+        const userAns = userAnswers[i];
+        const correct = q.a;
+        const isCorrect = userAns === correct;
+        if (isCorrect) score++;
+        summary += `<li>${i + 1}. ${q.q}<br>
+          আপনার উত্তর: <span style="color:${isCorrect ? 'green' : 'red'}">${userAns || 'উত্তর দেননি'}</span><br>
+          সঠিক উত্তর: <strong>${correct}</strong>
+          </li><br>`;
+      });
+      summary += "</ul>";
+
+      let level = score >= 20 ? "Advanced"
+                : score >= 12 ? "Intermediate"
+                : "Basic";
+
+      result.innerHTML = `আপনার স্কোর: <strong>${score}/${quiz.length}</strong><br>লেভেল: <strong>${level}</strong><br><br>${summary}`;
+    }
+
+    nextBtn.onclick = handleNext;
+
+    submitBtn.onclick = () => {
+      const start = page * questionsPerPage;
+      for (let i = 0; i < currentSelections.length; i++) {
+        userAnswers[start + i] = currentSelections[i] || null;
+        correctAnswers[start + i] = quiz[start + i].a;
+      }
+      clearInterval(totalTimer);
+      showFinalResult();
+    };
+
+    showPage();
+  </script>
+</body>
+</html>
